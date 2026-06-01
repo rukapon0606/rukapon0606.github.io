@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portfolio — Street & People</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=Noto+Serif+JP:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #f2ede6;
+    --dark: #1a1714;
+    --warm-grey: #8a8078;
+    --accent: #c4a882;
+    --film-grain: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.4'/%3E%3C/svg%3E");
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--cream);
+    color: var(--dark);
+    font-family: 'Cormorant Garamond', 'Noto Serif JP', serif;
+    overflow-x: hidden;
+    cursor: crosshair;
+  }
+
+  /* grain overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: var(--film-grain);
+    opacity: 0.06;
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  /* lang toggle */
+  .lang-toggle {
+    position: fixed;
+    top: 2rem;
+    right: 2rem;
+    z-index: 100;
+    display: flex;
+    gap: 0.5rem;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 0.8rem;
+    letter-spacing: 0.15em;
+  }
+  .lang-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--warm-grey);
+    transition: color 0.3s;
+    padding: 0.2rem 0.4rem;
+  }
+  .lang-btn.active { color: var(--dark); border-bottom: 1px solid var(--dark); }
+  .lang-btn:hover { color: var(--dark); }
+
+  /* hero */
+  .hero {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    position: relative;
+  }
+
+  .hero-left {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 4rem;
+    padding-bottom: 6rem;
+  }
+
+  .hero-eyebrow {
+    font-size: 0.7rem;
+    letter-spacing: 0.3em;
+    color: var(--warm-grey);
+    text-transform: uppercase;
+    margin-bottom: 2rem;
+    opacity: 0;
+    animation: fadeUp 1s ease 0.3s forwards;
+  }
+
+  .hero-name {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(3rem, 6vw, 5.5rem);
+    font-weight: 400;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    margin-bottom: 1.5rem;
+    opacity: 0;
+    animation: fadeUp 1s ease 0.5s forwards;
+  }
+
+  .hero-name em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .hero-desc {
+    font-size: 1rem;
+    font-weight: 300;
+    color: var(--warm-grey);
+    line-height: 1.8;
+    max-width: 320px;
+    opacity: 0;
+    animation: fadeUp 1s ease 0.7s forwards;
+  }
+
+  .hero-right {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-film-strip {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 1rem 2rem;
+  }
+
+  .film-placeholder {
+    flex: 1;
+    background: var(--dark);
+    opacity: 0.08;
+    border-radius: 2px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .film-placeholder::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, transparent 40%, rgba(196,168,130,0.15) 100%);
+  }
+
+  .hero-image-main {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 75%;
+    aspect-ratio: 3/4;
+    background: linear-gradient(160deg, #2a2420 0%, #3d3530 40%, #1a1714 100%);
+    border-radius: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--accent);
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    opacity: 0;
+    animation: fadeIn 1.5s ease 1s forwards;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.3);
+  }
+
+  .hero-image-main::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: 
+      repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(255,255,255,0.01) 3px, rgba(255,255,255,0.01) 4px);
+    border-radius: 2px;
+  }
+
+  .upload-hint {
+    text-align: center;
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    color: rgba(196,168,130,0.5);
+    text-transform: uppercase;
+    line-height: 2.5;
+  }
+
+  /* scroll indicator */
+  .scroll-cue {
+    position: absolute;
+    bottom: 2.5rem;
+    left: 4rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    font-size: 0.65rem;
+    letter-spacing: 0.25em;
+    color: var(--warm-grey);
+    text-transform: uppercase;
+    opacity: 0;
+    animation: fadeUp 1s ease 1.2s forwards;
+  }
+  .scroll-line {
+    width: 40px;
+    height: 1px;
+    background: var(--warm-grey);
+    transform-origin: left;
+    animation: expandLine 1s ease 1.4s both;
+  }
+  @keyframes expandLine { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+  /* nav */
+  nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    padding: 2rem 4rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 50;
+    mix-blend-mode: multiply;
+  }
+
+  .nav-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    letter-spacing: 0.05em;
+    color: var(--dark);
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 2.5rem;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-size: 0.72rem;
+    letter-spacing: 0.2em;
+    color: var(--warm-grey);
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: color 0.3s;
+  }
+  .nav-links a:hover { color: var(--dark); }
+
+  /* sections */
+  section { padding: 8rem 4rem; }
+
+  .section-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.35em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+
+  /* gallery */
+  .gallery-section { background: var(--dark); color: var(--cream); }
+
+  .gallery-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 4rem;
+  }
+
+  .gallery-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 4vw, 3.5rem);
+    font-weight: 400;
+    line-height: 1.1;
+  }
+
+  .gallery-title em { font-style: italic; color: var(--accent); }
+
+  .gallery-count {
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    color: var(--warm-grey);
+  }
+
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    grid-template-rows: auto;
+    gap: 6px;
+  }
+
+  .gallery-item {
+    background: #2a2420;
+    overflow: hidden;
+    position: relative;
+    cursor: pointer;
+  }
+
+  .gallery-item:nth-child(1) { grid-column: 1 / 6; grid-row: 1; aspect-ratio: 4/5; }
+  .gallery-item:nth-child(2) { grid-column: 6 / 9; grid-row: 1; aspect-ratio: 3/4; }
+  .gallery-item:nth-child(3) { grid-column: 9 / 13; grid-row: 1 / 3; aspect-ratio: auto; }
+  .gallery-item:nth-child(4) { grid-column: 1 / 4; grid-row: 2; aspect-ratio: 4/3; }
+  .gallery-item:nth-child(5) { grid-column: 4 / 9; grid-row: 2; aspect-ratio: 16/9; }
+  .gallery-item:nth-child(6) { grid-column: 1 / 7; grid-row: 3; aspect-ratio: 16/9; }
+  .gallery-item:nth-child(7) { grid-column: 7 / 13; grid-row: 3; aspect-ratio: 4/3; }
+
+  .gallery-inner {
+    width: 100%;
+    height: 100%;
+    min-height: 180px;
+    background: linear-gradient(135deg, #2a2420, #1a1714);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.6s ease;
+  }
+
+  .gallery-item:hover .gallery-inner { transform: scale(1.03); }
+
+  .gallery-inner::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(0,0,0,0.5) 0%, transparent 50%);
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+  .gallery-item:hover .gallery-inner::after { opacity: 1; }
+
+  .photo-placeholder-text {
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    color: rgba(196,168,130,0.3);
+    text-transform: uppercase;
+    text-align: center;
+    padding: 1rem;
+    line-height: 2;
+  }
+
+  /* film strip decoration */
+  .film-holes {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: space-around;
+    padding: 4px 8px;
+    pointer-events: none;
+  }
+  .hole {
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    background: var(--dark);
+    opacity: 0.6;
+  }
+
+  /* about */
+  .about-section {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8rem;
+    align-items: center;
+  }
+
+  .about-image-wrap {
+    position: relative;
+  }
+
+  .about-image {
+    width: 100%;
+    aspect-ratio: 3/4;
+    background: linear-gradient(160deg, #e8e2d9, #d4cbc0);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .about-image::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: 
+      repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.02) 2px, rgba(0,0,0,0.02) 3px);
+  }
+
+  .about-image-label {
+    position: absolute;
+    bottom: -1.5rem;
+    right: -1.5rem;
+    background: var(--dark);
+    color: var(--cream);
+    padding: 1.2rem 1.8rem;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  .about-text h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 3.5vw, 3rem);
+    font-weight: 400;
+    line-height: 1.2;
+    margin-bottom: 2rem;
+  }
+
+  .about-text h2 em { font-style: italic; color: var(--accent); }
+
+  .about-text p {
+    font-size: 1rem;
+    font-weight: 300;
+    line-height: 1.9;
+    color: var(--warm-grey);
+    margin-bottom: 1.5rem;
+  }
+
+  .skills-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 2.5rem;
+  }
+
+  .skill-tag {
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    padding: 0.4rem 0.8rem;
+  }
+
+  /* contact */
+  .contact-section {
+    background: var(--dark);
+    color: var(--cream);
+    text-align: center;
+    padding: 10rem 4rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .contact-section::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at center, rgba(196,168,130,0.08) 0%, transparent 70%);
+  }
+
+  .contact-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.5rem, 6vw, 5rem);
+    font-weight: 400;
+    line-height: 1.1;
+    margin-bottom: 1.5rem;
+    position: relative;
+  }
+
+  .contact-title em { font-style: italic; color: var(--accent); }
+
+  .contact-sub {
+    font-size: 0.9rem;
+    font-weight: 300;
+    color: var(--warm-grey);
+    margin-bottom: 3.5rem;
+    letter-spacing: 0.05em;
+    position: relative;
+  }
+
+  .contact-btn {
+    display: inline-block;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    padding: 1rem 3rem;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 0.8rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: all 0.4s;
+    position: relative;
+    cursor: pointer;
+    background: none;
+  }
+  .contact-btn:hover {
+    background: var(--accent);
+    color: var(--dark);
+  }
+
+  .contact-socials {
+    display: flex;
+    justify-content: center;
+    gap: 2.5rem;
+    margin-top: 4rem;
+    position: relative;
+  }
+
+  .social-link {
+    font-size: 0.65rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--warm-grey);
+    text-decoration: none;
+    transition: color 0.3s;
+  }
+  .social-link:hover { color: var(--accent); }
+
+  /* footer */
+  footer {
+    background: var(--dark);
+    color: var(--warm-grey);
+    padding: 2rem 4rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid rgba(255,255,255,0.05);
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+  }
+
+  /* animations */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* responsive */
+  @media (max-width: 768px) {
+    .hero { grid-template-columns: 1fr; }
+    .hero-right { display: none; }
+    .about-section { grid-template-columns: 1fr; gap: 4rem; }
+    section { padding: 5rem 2rem; }
+    nav { padding: 1.5rem 2rem; }
+    .hero-left { padding: 2rem; padding-top: 8rem; padding-bottom: 5rem; }
+    .nav-links { display: none; }
+    .gallery-item:nth-child(1) { grid-column: 1 / 13; }
+    .gallery-item:nth-child(2) { grid-column: 1 / 7; }
+    .gallery-item:nth-child(3) { grid-column: 7 / 13; grid-row: auto; }
+    .gallery-item:nth-child(4) { grid-column: 1 / 13; }
+    .gallery-item:nth-child(5) { grid-column: 1 / 13; }
+    .gallery-item:nth-child(6) { grid-column: 1 / 13; }
+    .gallery-item:nth-child(7) { grid-column: 1 / 13; }
+    .scroll-cue { left: 2rem; }
+    footer { flex-direction: column; gap: 1rem; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Language Toggle -->
+<div class="lang-toggle">
+  <button class="lang-btn active" onclick="setLang('ja')" id="btn-ja">JP</button>
+  <span style="color:var(--warm-grey);font-size:0.7rem">|</span>
+  <button class="lang-btn" onclick="setLang('en')" id="btn-en">EN</button>
+</div>
+
+<!-- Nav -->
+<nav>
+  <div class="nav-logo">Your Name</div>
+  <ul class="nav-links">
+    <li><a href="#gallery" data-ja="作品" data-en="Work">作品</a></li>
+    <li><a href="#about" data-ja="について" data-en="About">について</a></li>
+    <li><a href="#contact" data-ja="お問い合わせ" data-en="Contact">お問い合わせ</a></li>
+  </ul>
+</nav>
+
+<!-- Hero -->
+<section class="hero" id="hero">
+  <div class="hero-left">
+    <p class="hero-eyebrow" data-ja="Street & People Photographer / Sydney" data-en="Street & People Photographer / Sydney">Street & People Photographer / Sydney</p>
+    <h1 class="hero-name">
+      Your<br><em>Name</em>
+    </h1>
+    <p class="hero-desc" data-ja="日常の中に潜む瞬間を切り取る。<br>シドニーを拠点に、街と人をファインダー越しに記録し続けています。" data-en="Capturing moments hidden in the everyday.<br>Based in Sydney, documenting streets and people through the lens.">
+      日常の中に潜む瞬間を切り取る。<br>
+      シドニーを拠点に、街と人をファインダー越しに記録し続けています。
+    </p>
+    <div class="scroll-cue">
+      <div class="scroll-line"></div>
+      <span data-ja="スクロール" data-en="Scroll">スクロール</span>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="hero-image-main">
+      <div class="upload-hint">
+        Your<br>Photo<br>Here<br>—<br>写真を<br>入れてね
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Gallery -->
+<section class="gallery-section" id="gallery">
+  <div class="gallery-header reveal">
+    <div>
+      <p class="section-label" style="color:rgba(196,168,130,0.6)">— Selected Works</p>
+      <h2 class="gallery-title" data-ja="作品<br><em>ギャラリー</em>" data-en="Selected<br><em>Works</em>">作品<br><em>ギャラリー</em></h2>
+    </div>
+    <span class="gallery-count">01 — 07</span>
+  </div>
+  <div class="gallery-grid reveal">
+    <div class="gallery-item">
+      <div class="gallery-inner">
+        <p class="photo-placeholder-text">Photo 01<br>Street</p>
+      </div>
+      <div class="film-holes"><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div></div>
+    </div>
+    <div class="gallery-item">
+      <div class="gallery-inner">
+        <p class="photo-placeholder-text">Photo 02<br>Portrait</p>
+      </div>
+    </div>
+    <div class="gallery-item">
+      <div class="gallery-inner">
+        <p class="photo-placeholder-text">Photo 03<br>Moment</p>
+      </div>
+    </div>
+    <div class="gallery-item">
+      <div class="gallery-inner">
+        <p class="photo-placeholder-text">Photo 04</p>
+      </div>
+    </div>
+    <div class="gallery-item">
+      <div class="gallery-inner">
+        <p class="photo-placeholder-text">Photo 05<br>Sydney</p>
+      </div>
+    </div>
+    <div class="gallery-item">
+      <div class="gallery-inner">
+        <p class="photo-placeholder-text">Photo 06<br>Street</p>
+      </div>
+    </div>
+    <div class="gallery-item">
+      <div class="gallery-inner">
+        <p class="photo-placeholder-text">Photo 07<br>People</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- About -->
+<section id="about">
+  <div class="about-section">
+    <div class="about-image-wrap reveal">
+      <div class="about-image">
+        <div style="display:flex;align-items:center;justify-content:center;height:100%;color:var(--warm-grey);font-size:0.65rem;letter-spacing:0.2em;text-transform:uppercase;">Your Photo</div>
+      </div>
+      <div class="about-image-label" data-ja="📍 シドニー在住" data-en="📍 Based in Sydney">📍 シドニー在住</div>
+    </div>
+    <div class="about-text reveal">
+      <p class="section-label">— About</p>
+      <h2 data-ja="レンズを通して<br>世界を<em>旅する</em>" data-en="Traveling the world<br>through a <em>lens</em>">レンズを通して<br>世界を<em>旅する</em></h2>
+      <p data-ja="ワーキングホリデーでシドニーに移住。街を歩き、人と出会い、その瞬間をフィルムのような質感で記録しています。" data-en="Moved to Sydney on a working holiday visa. Walking the streets, meeting people, capturing moments with a film-like sensibility.">
+        ワーキングホリデーでシドニーに移住。街を歩き、人と出会い、その瞬間をフィルムのような質感で記録しています。
+      </p>
+      <p data-ja="日本語・英語・中国語の3言語でのコンテンツ制作が可能。旅行、ストリート、ポートレートを中心に活動中。" data-en="Available for multilingual content creation in Japanese, English, and Chinese. Specializing in travel, street, and portrait photography.">
+        日本語・英語・中国語の3言語でのコンテンツ制作が可能。旅行、ストリート、ポートレートを中心に活動中。
+      </p>
+      <div class="skills-list">
+        <span class="skill-tag">Street</span>
+        <span class="skill-tag">Portrait</span>
+        <span class="skill-tag">Travel</span>
+        <span class="skill-tag">Video</span>
+        <span class="skill-tag">日本語</span>
+        <span class="skill-tag">English</span>
+        <span class="skill-tag">中文</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Contact -->
+<section class="contact-section" id="contact">
+  <p class="section-label reveal" style="color:rgba(196,168,130,0.6)">— Contact</p>
+  <h2 class="contact-title reveal" data-ja="一緒に<br><em>作りましょう</em>" data-en="Let's create<br><em>together</em>">一緒に<br><em>作りましょう</em></h2>
+  <p class="contact-sub reveal" data-ja="撮影依頼・コラボレーション・お仕事のご相談はお気軽に" data-en="Open for commissions, collaborations, and creative projects">
+    撮影依頼・コラボレーション・お仕事のご相談はお気軽に
+  </p>
+  <a href="mailto:your@email.com" class="contact-btn reveal" data-ja="メールを送る" data-en="Get in Touch">メールを送る</a>
+  <div class="contact-socials reveal">
+    <a href="#" class="social-link">Instagram</a>
+    <a href="#" class="social-link">TikTok</a>
+    <a href="#" class="social-link">YouTube</a>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <span>© 2026 Your Name</span>
+  <span data-ja="Street & People Photographer — Sydney" data-en="Street & People Photographer — Sydney">Street & People Photographer — Sydney</span>
+</footer>
+
+<script>
+  // Lang toggle
+  let currentLang = 'ja';
+
+  function setLang(lang) {
+    currentLang = lang;
+    document.getElementById('btn-ja').classList.toggle('active', lang === 'ja');
+    document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+
+    document.querySelectorAll('[data-ja]').forEach(el => {
+      const text = el.getAttribute('data-' + lang);
+      if (text) el.innerHTML = text;
+    });
+  }
+
+  // Scroll reveal
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.15 });
+
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  // Subtle parallax on hero
+  window.addEventListener('scroll', () => {
+    const scrolled = window.scrollY;
+    const heroLeft = document.querySelector('.hero-left');
+    if (heroLeft) {
+      heroLeft.style.transform = `translateY(${scrolled * 0.15}px)`;
+    }
+  });
+</script>
+</body>
+</html>
